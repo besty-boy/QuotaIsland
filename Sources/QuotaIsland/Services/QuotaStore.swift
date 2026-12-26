@@ -17,8 +17,8 @@ public final class QuotaStore {
     private let collectors: [AIProviderID: any ProviderCollector]
     private var refreshTimerTask: Task<Void, Never>?
 
-    public init(settings: AppSettings = AppSettings()) {
-        self.settings = settings
+    public init(settings: AppSettings? = nil) {
+        self.settings = settings ?? AppSettings()
         self.collectors = [
             .geminiAGY: AntigravityCollector(),
             .mistralVibe: MistralVibeCollector(),

@@ -9,6 +9,16 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
 APP_BUNDLE="$DIST_DIR/${APP_NAME}.app"
 
+# Les Command Line Tools seuls n'incluent pas libSwiftUIMacros.dylib (requis pour @State) :
+# si Xcode.app est installé et DEVELOPER_DIR n'est pas forcé, on l'utilise automatiquement.
+if [[ -z "${DEVELOPER_DIR:-}" && -d "/Applications/Xcode.app/Contents/Developer" ]]; then
+  ACTIVE_DEV_DIR="$(xcode-select -p 2>/dev/null || true)"
+  if [[ "$ACTIVE_DEV_DIR" == "/Library/Developer/CommandLineTools" ]]; then
+    export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
+    echo "ℹ️  Utilisation de Xcode (${DEVELOPER_DIR}) pour les macros SwiftUI."
+  fi
+fi
+
 echo "🔨 Compilation Release de ${APP_NAME}..."
 cd "$ROOT_DIR"
 swift build -c release
